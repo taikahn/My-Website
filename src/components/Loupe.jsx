@@ -23,6 +23,8 @@ export default function Loupe({ origin, onClose }) {
     const point = { ...origin };
     let sheet = null;
     let header = null;
+    let dots = [];
+    let dotsStale = false;
     let frame = 0;
     let rebuildTimer = 0;
     clearTimeout(emptyTimer.current);
@@ -30,6 +32,18 @@ export default function Loupe({ origin, onClose }) {
     const place = () => {
       frame = 0;
       if (!sheet) return;
+      // A copied canvas comes over blank, so the halftones are redrawn from the real ones whenever those change.
+      if (dotsStale) {
+        dotsStale = false;
+        root.querySelectorAll('canvas').forEach((source, index) => {
+          const copy = dots[index];
+          if (!copy || !source.width) return;
+          if (copy.width !== source.width || copy.height !== source.height) { copy.width = source.width; copy.height = source.height; }
+          const context = copy.getContext('2d');
+          context.clearRect(0, 0, copy.width, copy.height);
+          context.drawImage(source, 0, 0);
+        });
+      }
       const zoom = zoomRef.current;
       const half = SIZE / 2;
       sheet.style.width = `${document.documentElement.clientWidth}px`;
@@ -55,6 +69,8 @@ export default function Loupe({ origin, onClose }) {
       });
       sheet = next;
       header = next.querySelector('.portfolio-header');
+      dots = [...next.querySelectorAll('canvas')];
+      dotsStale = true;
       stage.replaceChildren(next);
       place();
     };
@@ -73,6 +89,7 @@ export default function Loupe({ origin, onClose }) {
       schedule();
     };
     const onLeave = () => loupe.setAttribute('data-away', '');
+    const onDots = () => { dotsStale = true; schedule(); };
     const onKey = (event) => {
       if (event.key === 'Escape') { onClose(); return; }
       if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('input, textarea, select')) return;
@@ -106,6 +123,7 @@ export default function Loupe({ origin, onClose }) {
     window.addEventListener('resize', schedule);
     window.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('halftone:draw', onDots);
     document.documentElement.addEventListener('mouseleave', onLeave);
 
     return () => {
@@ -119,6 +137,7 @@ export default function Loupe({ origin, onClose }) {
       window.removeEventListener('resize', schedule);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('halftone:draw', onDots);
       document.documentElement.removeEventListener('mouseleave', onLeave);
       // Let the lens finish closing before dropping the copy of the page.
       emptyTimer.current = setTimeout(() => stage.replaceChildren(), 320);

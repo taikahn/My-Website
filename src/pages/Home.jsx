@@ -24,8 +24,9 @@ export default function Home() {
   return (
     <>
       <main id="main-content" className="portfolio-home">
-        <Halftone className="halftone-hero" width={820} height={600} pitch={14} angle={45} gamma={1.35} />
-        <Halftone className="halftone-hero-warm" width={560} height={420} pitch={14} angle={15} gamma={1.5} max={0.4} />
+        <Halftone className="halftone-hero" reach={820} aspect={0.73} gamma={1.35} />
+        {/* A looser, slower sheet: it trails the first across the page and overshoots the corner before settling */}
+        <Halftone className="halftone-hero-warm" reach={560} aspect={0.75} angle={15} gamma={1.5} max={0.4} offsetX={5} offsetY={4} drift={30} stiffness={17} damping={5.6} spin={-1.7} slip={16} swell={0.06} travelStiffness={3.2} travelDamping={2.4} />
         <section className="intro-section page-width" aria-labelledby="intro-title">
           <h1 id="intro-title">I design digital products.<br /><em>And help build them.</em></h1>
           <div className="intro-bottom">
@@ -63,7 +64,7 @@ export default function Home() {
         </section>
 
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
-          <Halftone className="halftone-practice" width={680} height={420} pitch={16} angle={45} ox={1} oy={1} gamma={1.3} />
+          <Halftone className="halftone-practice" edge="bottom" reach={760} aspect={0.6} pitch={16} gamma={1.3} drift={20} stiffness={24} damping={7.5} spin={-1.1} travelStiffness={4.2} travelDamping={3} />
           <div className="page-width practice-layout"><div><h2 id="practice-title">The tools changed.<br /><em>The work still needs judgment.</em></h2></div><div className="practice-copy"><p className="large-copy">I like seeing the design become real.</p><p>AI tools let me move from an idea to a working interaction quickly. I can try it in the browser, inspect the result, check the awkward cases, and change it where it matters.</p><p>That still requires judgment. I decide what belongs in the product, what can be simpler, and when the work is ready to ship.</p></div></div>
         </section>
 

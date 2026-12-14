@@ -26,15 +26,18 @@
 @media (max-width: 700px) { :root { --gutter: 20px; } }
 @media (max-width: 370px) { :root { --gutter: 16px; } }
 
-/* Halftone fields. Each is one SVG path of dots on a rotated screen, anchored to a corner and bled off the edge. */
-/* Motion comes from two places. useHalftoneDrift springs translate / scale / rotate / blur toward the pointer; a slow
-   idle float on `transform` runs underneath, so a field is never quite still. Everything pivots on the field's dense
-   corner, and fields overhang that corner by --bleed so no move uncovers the edge. */
+/* Halftone fields. Each is a full-width canvas of dots on a fixed rotated screen; the tone rests in one corner and can
+   cross to the other (Halftone.jsx). The component springs translate / scale / rotate / blur toward the pointer, and a
+   slow idle float on `transform` runs underneath, so a field is never quite still. The canvas overhangs its container
+   by --bleed on every side so no move uncovers an edge. */
 .halftone {
   --bleed: -40px;
-  position: absolute; z-index: -1; display: block; height: auto; max-width: none; pointer-events: none; color: var(--halftone-ink); opacity: var(--halftone-strength);
-  transform-origin: 100% 0; animation: halftone-float 23s ease-in-out infinite alternate; will-change: transform;
+  position: absolute; z-index: -1; left: var(--bleed); display: block; width: calc(100% - 2 * var(--bleed)); height: 680px; pointer-events: none;
+  color: var(--halftone-ink); opacity: var(--halftone-strength);
+  animation: halftone-float 23s ease-in-out infinite alternate; will-change: transform;
 }
+.halftone.is-top { top: var(--bleed); }
+.halftone.is-bottom { bottom: var(--bleed); }
 @keyframes halftone-float {
   0% { transform: translate(0, 0) rotate(0deg) scale(1); }
   35% { transform: translate(-7px, 5px) rotate(.35deg) scale(1.012); }
@@ -43,14 +46,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .halftone { animation: none; } }
 .portfolio-home { position: relative; isolation: isolate; overflow: clip; }
-.halftone-hero { top: var(--bleed); right: var(--bleed); width: min(820px, 88vw); }
 /* A second, warmer screen at its own angle, slightly out of register with the first, the way a two-color job prints */
-.halftone-hero-warm { translate: 5px 4px; animation-duration: 31s; animation-direction: alternate-reverse; top: var(--bleed); right: var(--bleed); width: min(560px, 62vw); color: var(--halftone-warm); opacity: var(--halftone-warm-strength); }
+.halftone-hero-warm { color: var(--halftone-warm); opacity: var(--halftone-warm-strength); animation-duration: 31s; animation-direction: alternate-reverse; }
 .practice-section { position: relative; isolation: isolate; overflow: hidden; }
-.halftone-practice { transform-origin: 100% 100%; animation-duration: 27s; bottom: var(--bleed); right: var(--bleed); width: min(680px, 84vw); color: var(--practice-text); opacity: .13; }
+.halftone-practice { height: 520px; color: var(--practice-text); opacity: .22; animation-duration: 27s; }
 /* Story pages keep their main column narrow, so the field hangs from a full-width backdrop behind it */
 .sheet-backdrop { position: relative; z-index: -1; height: 0; overflow-x: clip; }
-.halftone-story { top: var(--bleed); right: var(--bleed); z-index: auto; width: min(640px, 80vw); }
+.halftone-story { z-index: auto; height: 560px; }
 
 /* Marks live in the margins: the head band hangs under the header, the foot band stands on the footer */
 .print-band { position: relative; z-index: 1; height: 0; color: var(--mark); pointer-events: none; }

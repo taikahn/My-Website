@@ -8,7 +8,6 @@ import NotFound from './pages/NotFound';
 import ScrollToTop from './components/ScrollToTop';
 import PrintMarks from './components/PrintMarks';
 import Loupe from './components/Loupe';
-import useHalftoneDrift from './hooks/useHalftoneDrift';
 
 const THEME_STORAGE_KEY = 'theme-preference';
 
@@ -28,8 +27,6 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
-
-  useHalftoneDrift();
 
   // Where the loupe opened, in viewport pixels; null while it is put away.
   const [loupe, setLoupe] = useState(null);
