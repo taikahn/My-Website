@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import PearbarStudy from '../components/PearbarStudy';
 import WorkGrid from '../components/WorkGrid';
+import Halftone from '../components/Halftone';
 
 // A short, deliberate tool list for scanning; the case studies carry the skills.
 const toolkit = [
@@ -23,6 +24,8 @@ export default function Home() {
   return (
     <>
       <main id="main-content" className="portfolio-home">
+        <Halftone className="halftone-hero" width={820} height={600} pitch={14} angle={45} gamma={1.35} />
+        <Halftone className="halftone-hero-warm" width={560} height={420} pitch={14} angle={15} gamma={1.5} max={0.4} />
         <section className="intro-section page-width" aria-labelledby="intro-title">
           <h1 id="intro-title">I design digital products.<br /><em>And help build them.</em></h1>
           <div className="intro-bottom">
@@ -60,6 +63,7 @@ export default function Home() {
         </section>
 
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
+          <Halftone className="halftone-practice" width={680} height={420} pitch={16} angle={45} ox={1} oy={1} gamma={1.3} />
           <div className="page-width practice-layout"><div><h2 id="practice-title">The tools changed.<br /><em>The work still needs judgment.</em></h2></div><div className="practice-copy"><p className="large-copy">I like seeing the design become real.</p><p>AI tools let me move from an idea to a working interaction quickly. I can try it in the browser, inspect the result, check the awkward cases, and change it where it matters.</p><p>That still requires judgment. I decide what belongs in the product, what can be simpler, and when the work is ready to ship.</p></div></div>
         </section>
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import ContactForm from './ContactForm';
 import useHatchClear from './useHatchClear';
+import PrintMarks from './PrintMarks';
 
 export default function Footer() {
   const footerRef = useRef(null);
@@ -9,6 +10,7 @@ export default function Footer() {
 
   return (
     <footer id="contact" className="portfolio-footer" ref={footerRef}>
+      <PrintMarks edge="foot" />
       <span className="hatch-texture" aria-hidden="true"><span className="hatch-clear" ref={clearRef}><span className="hatch-blob" /></span></span>
       <div className="page-width">
         <div className="contact-editorial">

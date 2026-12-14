@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle';
 import useHatchClear from './useHatchClear';
 
-export default function Header({ theme, onToggleTheme }) {
+export default function Header({ theme, onToggleTheme, loupeActive, onToggleLoupe }) {
   const headerRef = useRef(null);
   const clearRef = useRef(null);
 
@@ -28,6 +28,9 @@ export default function Header({ theme, onToggleTheme }) {
           <Link to="/#work">Work</Link>
           <Link to="/#about">About</Link>
           <Link to="/#contact">Contact</Link>
+          <button className="appearance-toggle loupe-toggle" type="button" onClick={onToggleLoupe} aria-pressed={loupeActive} aria-label="Loupe: magnify the page under the pointer" title={loupeActive ? 'Put the loupe away (Esc)' : 'Pick up the loupe'}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.25" /><path d="M15.2 15.2 20 20" /><path d="M10.5 8v5M8 10.5h5" strokeWidth="1.25" /></svg>
+          </button>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </nav>
       </div>

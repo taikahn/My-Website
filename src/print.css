@@ -1,0 +1,135 @@
+/* The press-sheet layer: halftone fields, crop marks, color bars, and the loupe.
+   The page is treated as a proof on a light table; everything here is decoration and ignores the pointer. */
+:root {
+  --gutter: 48px;
+  --mark: color-mix(in srgb, var(--text) 62%, transparent);
+  /* Process inks as they land on uncoated stock, a touch off pure */
+  --ink-c: #1aa7d8;
+  --ink-m: #e0318c;
+  --ink-y: #f5dc1e;
+  --ink-k: var(--text);
+  --ink-r: #e2452f;
+  --ink-g: #2f9e5a;
+  --ink-b: #3b4fa0;
+  --halftone-ink: var(--accent);
+  --halftone-strength: .26;
+  --halftone-warm: #e3b23c;
+  --halftone-warm-strength: .2;
+}
+:root[data-theme='light'] {
+  --halftone-ink: var(--accent);
+  --halftone-strength: .34;
+  --halftone-warm: #e0a92e;
+  --halftone-warm-strength: .34;
+}
+@media (max-width: 1000px) { :root { --gutter: 32px; } }
+@media (max-width: 700px) { :root { --gutter: 20px; } }
+@media (max-width: 370px) { :root { --gutter: 16px; } }
+
+/* Halftone fields. Each is one SVG path of dots on a rotated screen, anchored to a corner and bled off the edge. */
+.halftone { position: absolute; z-index: -1; display: block; height: auto; max-width: none; pointer-events: none; color: var(--halftone-ink); opacity: var(--halftone-strength); }
+.portfolio-home { position: relative; isolation: isolate; overflow: clip; }
+.halftone-hero { top: 0; right: 0; width: min(820px, 88vw); }
+/* A second, warmer screen at its own angle, slightly out of register with the first, the way a two-color job prints */
+.halftone-hero-warm { top: 0; right: 0; width: min(560px, 62vw); color: var(--halftone-warm); opacity: var(--halftone-warm-strength); translate: 5px 4px; }
+.practice-section { position: relative; isolation: isolate; overflow: hidden; }
+.halftone-practice { bottom: 0; right: 0; width: min(680px, 84vw); color: var(--practice-text); opacity: .13; }
+/* Story pages keep their main column narrow, so the field hangs from a full-width backdrop behind it */
+.sheet-backdrop { position: relative; z-index: -1; height: 0; }
+.halftone-story { top: 0; right: 0; z-index: auto; width: min(640px, 80vw); }
+
+/* Marks live in the margins: the head band hangs under the header, the foot band stands on the footer */
+.print-band { position: relative; z-index: 1; height: 0; color: var(--mark); pointer-events: none; }
+.print-band.is-foot { position: absolute; left: 0; right: 0; bottom: 100%; }
+.print-band > * { position: absolute; }
+.print-band.is-head > * { top: 12px; }
+.print-band.is-foot > * { bottom: 12px; }
+
+/* Two hairlines per corner, stopping short of the trim so they never touch the live area */
+.crop-mark { --crop-len: clamp(8px, calc(var(--gutter) - 14px), 20px); width: 0; height: 0; }
+.print-band.is-head > .crop-mark { top: 32px; }
+.print-band.is-foot > .crop-mark { bottom: 32px; scale: 1 -1; }
+.crop-mark.is-left { left: var(--gutter); }
+.crop-mark.is-right { right: var(--gutter); scale: -1 1; }
+.print-band.is-foot > .crop-mark.is-right { scale: -1 -1; }
+.crop-mark::before, .crop-mark::after { content: ''; position: absolute; background: currentColor; }
+.crop-mark::before { right: 6px; top: 0; width: var(--crop-len); height: 1px; }
+.crop-mark::after { left: 0; bottom: 6px; width: 1px; height: var(--crop-len); }
+
+.registration-mark { left: 50%; margin-left: -9.5px; display: block; width: 19px; height: 19px; stroke-width: 1; }
+.print-band.is-head > .registration-mark { top: 7px; }
+.print-band.is-foot > .registration-mark { bottom: 7px; }
+
+.color-bar { left: var(--gutter); display: flex; }
+.color-bar > span { width: 10px; height: 10px; background: var(--ink-k); }
+.color-bar > .color-bar-gap { width: 6px; background: none; }
+.color-bar > .ink-c { background: var(--ink-c); }
+.color-bar > .ink-m { background: var(--ink-m); }
+.color-bar > .ink-y { background: var(--ink-y); }
+.color-bar > .ink-r { background: var(--ink-r); }
+.color-bar > .ink-g { background: var(--ink-g); }
+.color-bar > .ink-b { background: var(--ink-b); }
+/* Tints are mixed into the paper so the wedge stays solid over the halftone behind it */
+.tint-wedge { left: auto; right: var(--gutter); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); }
+.tint-wedge > span { background: color-mix(in srgb, var(--text) var(--tint), var(--bg)); }
+
+.print-slug { margin: 0; font: 400 9px/10px var(--mono); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+.print-slug.is-left { left: var(--gutter); }
+.print-slug.is-right { right: var(--gutter); }
+.print-slug > i { font-style: normal; opacity: .5; margin-inline: .35em; }
+
+/* Room for the marks between the header and the first line of a story */
+.project-story { padding-top: 52px; }
+
+@media (max-width: 700px) {
+  .tint-wedge, .print-slug.is-right { display: none; }
+  .color-bar > span { width: 8px; height: 8px; }
+  .print-band.is-head > .crop-mark { top: 28px; }
+  .print-band.is-foot > .crop-mark { bottom: 28px; }
+  .print-band.is-head > * { top: 10px; }
+  .print-band.is-foot > * { bottom: 10px; }
+  .print-band.is-head > .registration-mark { top: 4px; }
+  .print-band.is-foot > .registration-mark { bottom: 4px; }
+  .project-story { padding-top: 40px; }
+}
+
+/* The loupe. Only offered where there is a real pointer to carry it. */
+.loupe-toggle { transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
+.loupe-toggle[aria-pressed='true'], .loupe-toggle[aria-pressed='true']:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+@media not ((hover: hover) and (pointer: fine)) { .loupe-toggle { display: none; } }
+.loupe-on, .loupe-on * { cursor: none !important; }
+
+.loupe {
+  position: fixed; left: 0; top: 0; z-index: 200; width: var(--loupe-size); height: var(--loupe-size); pointer-events: none;
+  opacity: 0; scale: .5; visibility: hidden;
+  transition: opacity 160ms ease-in, scale 220ms cubic-bezier(.5, 0, .8, .4), visibility 0s 220ms;
+}
+.loupe[data-active] { opacity: 1; scale: 1; visibility: visible; transition: opacity 140ms ease-out, scale 460ms cubic-bezier(.2, 1.35, .35, 1), visibility 0s; }
+.loupe[data-active][data-away] { opacity: 0; transition: opacity 200ms ease; }
+/* A dark anodized bezel with a hairline of light on each side of it, floating well clear of the page */
+.loupe-glass {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--bg);
+  box-shadow: 0 0 0 1px #00000066, 0 0 0 7px #1b1d1a, 0 0 0 8px #ffffff2e, 0 28px 56px -14px #00000080, 0 8px 18px -4px #00000040;
+}
+.loupe-stage, .loupe-sheet { position: absolute; left: 0; top: 0; }
+.loupe-sheet { transform-origin: 0 0; background: var(--bg); }
+.loupe-sheet .portfolio-header { position: relative; }
+.loupe-sheet .skip-link { display: none; }
+/* Glass: a soft highlight up and to the left, and a little depth where the lens meets the bezel */
+.loupe-glass::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(90% 90% at 28% 16%, #ffffff24, transparent 46%);
+  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 12px 26px -12px #00000059, inset 0 -10px 22px -14px #ffffff33;
+}
+.loupe-reticle { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--text); opacity: .36; }
+.loupe-readout {
+  position: absolute; left: 50%; top: calc(100% + 18px); translate: -50% 0; margin: 0; display: flex; gap: 8px; padding: 6px 10px; border-radius: 999px;
+  background: #1b1d1a; color: #eeeee7; box-shadow: 0 0 0 1px #ffffff24, 0 8px 18px -6px #00000066;
+  font: 500 10px/1 var(--mono); letter-spacing: .06em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.loupe[data-flip] > .loupe-readout { top: auto; bottom: calc(100% + 18px); }
+.loupe-readout > i { font-style: normal; text-transform: uppercase; opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loupe, .loupe[data-active] { scale: 1; transition: opacity 120ms linear, visibility 0s; }
+}

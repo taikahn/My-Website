@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import Home from './pages/Home';
@@ -6,6 +6,8 @@ import ProjectStory from './pages/ProjectStory';
 import PageMetadata from './components/PageMetadata';
 import NotFound from './pages/NotFound';
 import ScrollToTop from './components/ScrollToTop';
+import PrintMarks from './components/PrintMarks';
+import Loupe from './components/Loupe';
 
 const THEME_STORAGE_KEY = 'theme-preference';
 
@@ -26,6 +28,17 @@ export default function App() {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
+  // Where the loupe opened, in viewport pixels; null while it is put away.
+  const [loupe, setLoupe] = useState(null);
+  const closeLoupe = useCallback(() => setLoupe(null), []);
+  const toggleLoupe = useCallback((event) => {
+    // A keyboard press has no pointer position, so the lens opens mid-screen.
+    const point = event.detail > 0
+      ? { x: event.clientX, y: event.clientY }
+      : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    setLoupe((current) => (current ? null : point));
+  }, []);
+
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
   };
@@ -34,7 +47,8 @@ export default function App() {
     <>
       <ScrollToTop />
       <PageMetadata />
-      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Header theme={theme} onToggleTheme={toggleTheme} loupeActive={loupe !== null} onToggleLoupe={toggleLoupe} />
+      <PrintMarks edge="head" />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/work/:slug" element={<ProjectStory />} />
@@ -44,6 +58,7 @@ export default function App() {
         <Route path="/case-study-ai-ui" element={<Navigate to="/work/ai-ui" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Loupe origin={loupe} onClose={closeLoupe} />
     </>
   );
 }

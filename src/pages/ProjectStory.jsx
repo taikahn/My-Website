@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import Footer from '../components/Footer';
 import PearbarStudy from '../components/PearbarStudy';
 import NotFound from './NotFound';
+import Halftone from '../components/Halftone';
 import { getProject, nextProject } from '../data/projects';
 
 function StoryFigure({ figure, className = '' }) {
@@ -23,6 +24,7 @@ export default function ProjectStory() {
 
   return (
     <>
+      <div className="sheet-backdrop"><Halftone className="halftone-story" width={640} height={460} pitch={14} angle={45} gamma={1.4} /></div>
       <main id="main-content" className="project-story page-width">
         <Link className="back-link" to="/#work">← Selected work</Link>
         <header className="story-header">
