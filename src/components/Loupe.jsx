@@ -86,11 +86,11 @@ export default function Loupe({ origin, onClose }) {
       setZoom(zoomRef.current * Math.exp(-event.deltaY * 0.01));
     };
 
-    // Follow the page as it changes (route, theme, an opened tile). The hatch clearing moves every frame and is skipped.
+    // Follow the page as it changes (route, theme, an opened tile). The hatch clearing and the halftone drift move every frame and are skipped.
     const observer = new MutationObserver((records) => {
       const relevant = records.some((record) => {
         const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-        return !node?.closest('.hatch-texture');
+        return !node?.closest('.hatch-texture, .halftone');
       });
       if (!relevant) return;
       // Throttled rather than debounced, so a page that keeps changing still gets copied.

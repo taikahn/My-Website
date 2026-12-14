@@ -1,5 +1,5 @@
-// Press-sheet furniture in the page margins: crop marks at the trim corners, a registration target,
-// a process color bar with its overprints, and a tint wedge. Purely decorative, so hidden from assistive tech.
+// Press-sheet furniture in the page margins: crop marks at the trim corners and, centered on the sheet edge,
+// a process color bar with its overprints and a tint wedge between two registration targets. Purely decorative, so hidden from assistive tech.
 const process = ['c', 'm', 'y', 'k'];
 const overprints = ['b', 'r', 'g'];
 const tints = [100, 80, 60, 40, 20, 10];
@@ -20,14 +20,15 @@ export default function PrintMarks({ edge = 'head' }) {
     <div className={`print-band is-${edge}`} aria-hidden="true">
       <span className="crop-mark is-left" />
       <span className="crop-mark is-right" />
-      <RegistrationMark />
       {foot ? (
         <>
           <p className="print-slug is-left">Tai Kahn <i>/</i> Portfolio <i>/</i> Proof</p>
+          <div className="print-center"><RegistrationMark /></div>
           <p className="print-slug is-right">Screen 45° <i>/</i> Process C M Y K</p>
         </>
       ) : (
-        <>
+        <div className="print-center">
+          <RegistrationMark />
           <div className="color-bar">
             {process.map((ink) => <span key={ink} className={`ink-${ink}`} />)}
             <span className="color-bar-gap" />
@@ -36,7 +37,8 @@ export default function PrintMarks({ edge = 'head' }) {
           <div className="color-bar tint-wedge">
             {tints.map((tint) => <span key={tint} style={{ '--tint': `${tint}%` }} />)}
           </div>
-        </>
+          <RegistrationMark />
+        </div>
       )}
     </div>
   );

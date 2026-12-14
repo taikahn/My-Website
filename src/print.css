@@ -27,16 +27,30 @@
 @media (max-width: 370px) { :root { --gutter: 16px; } }
 
 /* Halftone fields. Each is one SVG path of dots on a rotated screen, anchored to a corner and bled off the edge. */
-.halftone { position: absolute; z-index: -1; display: block; height: auto; max-width: none; pointer-events: none; color: var(--halftone-ink); opacity: var(--halftone-strength); }
+/* Motion comes from two places. useHalftoneDrift springs translate / scale / rotate / blur toward the pointer; a slow
+   idle float on `transform` runs underneath, so a field is never quite still. Everything pivots on the field's dense
+   corner, and fields overhang that corner by --bleed so no move uncovers the edge. */
+.halftone {
+  --bleed: -40px;
+  position: absolute; z-index: -1; display: block; height: auto; max-width: none; pointer-events: none; color: var(--halftone-ink); opacity: var(--halftone-strength);
+  transform-origin: 100% 0; animation: halftone-float 23s ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes halftone-float {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  35% { transform: translate(-7px, 5px) rotate(.35deg) scale(1.012); }
+  70% { transform: translate(5px, 8px) rotate(-.25deg) scale(.994); }
+  100% { transform: translate(-3px, -4px) rotate(.2deg) scale(1.008); }
+}
+@media (prefers-reduced-motion: reduce) { .halftone { animation: none; } }
 .portfolio-home { position: relative; isolation: isolate; overflow: clip; }
-.halftone-hero { top: 0; right: 0; width: min(820px, 88vw); }
+.halftone-hero { top: var(--bleed); right: var(--bleed); width: min(820px, 88vw); }
 /* A second, warmer screen at its own angle, slightly out of register with the first, the way a two-color job prints */
-.halftone-hero-warm { top: 0; right: 0; width: min(560px, 62vw); color: var(--halftone-warm); opacity: var(--halftone-warm-strength); translate: 5px 4px; }
+.halftone-hero-warm { translate: 5px 4px; animation-duration: 31s; animation-direction: alternate-reverse; top: var(--bleed); right: var(--bleed); width: min(560px, 62vw); color: var(--halftone-warm); opacity: var(--halftone-warm-strength); }
 .practice-section { position: relative; isolation: isolate; overflow: hidden; }
-.halftone-practice { bottom: 0; right: 0; width: min(680px, 84vw); color: var(--practice-text); opacity: .13; }
+.halftone-practice { transform-origin: 100% 100%; animation-duration: 27s; bottom: var(--bleed); right: var(--bleed); width: min(680px, 84vw); color: var(--practice-text); opacity: .13; }
 /* Story pages keep their main column narrow, so the field hangs from a full-width backdrop behind it */
-.sheet-backdrop { position: relative; z-index: -1; height: 0; }
-.halftone-story { top: 0; right: 0; z-index: auto; width: min(640px, 80vw); }
+.sheet-backdrop { position: relative; z-index: -1; height: 0; overflow-x: clip; }
+.halftone-story { top: var(--bleed); right: var(--bleed); z-index: auto; width: min(640px, 80vw); }
 
 /* Marks live in the margins: the head band hangs under the header, the foot band stands on the footer */
 .print-band { position: relative; z-index: 1; height: 0; color: var(--mark); pointer-events: none; }
@@ -56,11 +70,13 @@
 .crop-mark::before { right: 6px; top: 0; width: var(--crop-len); height: 1px; }
 .crop-mark::after { left: 0; bottom: 6px; width: 1px; height: var(--crop-len); }
 
-.registration-mark { left: 50%; margin-left: -9.5px; display: block; width: 19px; height: 19px; stroke-width: 1; }
-.print-band.is-head > .registration-mark { top: 7px; }
-.print-band.is-foot > .registration-mark { bottom: 7px; }
+/* The bar runs along the middle of the sheet edge, a registration target at each end */
+.print-center { left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 14px; height: 19px; }
+.print-band.is-head > .print-center { top: 7px; }
+.print-band.is-foot > .print-center { bottom: 7px; }
+.registration-mark { display: block; flex: none; width: 19px; height: 19px; stroke-width: 1; }
 
-.color-bar { left: var(--gutter); display: flex; }
+.color-bar { display: flex; flex: none; }
 .color-bar > span { width: 10px; height: 10px; background: var(--ink-k); }
 .color-bar > .color-bar-gap { width: 6px; background: none; }
 .color-bar > .ink-c { background: var(--ink-c); }
@@ -70,12 +86,13 @@
 .color-bar > .ink-g { background: var(--ink-g); }
 .color-bar > .ink-b { background: var(--ink-b); }
 /* Tints are mixed into the paper so the wedge stays solid over the halftone behind it */
-.tint-wedge { left: auto; right: var(--gutter); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); }
+.tint-wedge { margin-left: -8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); }
 .tint-wedge > span { background: color-mix(in srgb, var(--text) var(--tint), var(--bg)); }
 
 .print-slug { margin: 0; font: 400 9px/10px var(--mono); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
-.print-slug.is-left { left: var(--gutter); }
-.print-slug.is-right { right: var(--gutter); }
+/* Set in from the trim edge, clear of the crop mark's upright */
+.print-slug.is-left { left: calc(var(--gutter) + 14px); }
+.print-slug.is-right { right: calc(var(--gutter) + 14px); }
 .print-slug > i { font-style: normal; opacity: .5; margin-inline: .35em; }
 
 /* Room for the marks between the header and the first line of a story */
@@ -83,13 +100,14 @@
 
 @media (max-width: 700px) {
   .tint-wedge, .print-slug.is-right { display: none; }
+  .print-center { gap: 10px; }
   .color-bar > span { width: 8px; height: 8px; }
   .print-band.is-head > .crop-mark { top: 28px; }
   .print-band.is-foot > .crop-mark { bottom: 28px; }
   .print-band.is-head > * { top: 10px; }
   .print-band.is-foot > * { bottom: 10px; }
-  .print-band.is-head > .registration-mark { top: 4px; }
-  .print-band.is-foot > .registration-mark { bottom: 4px; }
+  .print-band.is-head > .print-center { top: 4px; }
+  .print-band.is-foot > .print-center { bottom: 4px; }
   .project-story { padding-top: 40px; }
 }
 
