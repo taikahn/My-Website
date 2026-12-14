@@ -68,6 +68,7 @@ export default function Home() {
           <div className="page-width practice-layout"><div><h2 id="practice-title">The tools changed.<br /><em>The work still needs judgment.</em></h2></div><div className="practice-copy"><p className="large-copy">I like seeing the design become real.</p><p>AI tools let me move from an idea to a working interaction quickly. I can try it in the browser, inspect the result, check the awkward cases, and change it where it matters.</p><p>That still requires judgment. I decide what belongs in the product, what can be simpler, and when the work is ready to ship.</p></div></div>
         </section>
 
+        <div className="sheet-backdrop"><Halftone className="halftone-section" home="left" reach={560} aspect={0.7} gamma={1.5} drift={20} stiffness={26} damping={8} spin={-1} travelStiffness={4.6} travelDamping={3.1} /></div>
         <section id="about" className="about-editorial page-width" aria-labelledby="about-title">
           <div className="section-rule"><h2 id="about-title">A little background</h2></div>
           <div className="background-grid"><div><p className="background-heading">From pixels<br />to products.<br /><em>Still curious.</em></p><p className="background-personal">Away from the screen: mountains, bicycles, skateboards, music, and FPV drones.</p></div><div className="background-copy"><p>My career began at Apple, helping implement designs in products including iTunes and Mac OS X. At Ping Identity, I designed interfaces and contributed front-end code for PingFederate.</p><p>At Strata Identity, I spent five years shaping Maverics: product flows, interface patterns, prototypes, and the design systems underneath them.</p><p>Today, that experience informs my work on Zide and my own software projects. I’m interested in the whole path from noticing a problem to putting something useful in someone’s hands.</p><div className="career-line"><span>Apple</span><span>Ping Identity</span><span>Strata Identity</span><span>Zide</span></div><dl className="toolkit" aria-label="Tools">{toolkit.map(([group, tools]) => <div key={group}><dt>{group}</dt><dd>{tools.join(' · ')}</dd></div>)}</dl></div></div>
@@ -82,6 +83,7 @@ export default function Home() {
           })}</div>
         </section>
 
+        <div className="sheet-backdrop"><Halftone className="halftone-section is-warm" reach={600} aspect={0.68} angle={15} gamma={1.5} max={0.42} drift={24} stiffness={20} damping={6.4} spin={1.4} slip={10} travelStiffness={3.6} travelDamping={2.6} /></div>
         <section id="all-work" className="visual-section page-width" aria-labelledby="all-work-title">
           <div className="section-rule"><h2 id="all-work-title">All the work</h2><span>Open any tile for a closer look</span></div>
           <WorkGrid />

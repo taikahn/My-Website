@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import ContactForm from './ContactForm';
 import useHatchClear from './useHatchClear';
 import PrintMarks from './PrintMarks';
+import Halftone from './Halftone';
 
 export default function Footer() {
   const footerRef = useRef(null);
@@ -11,6 +12,7 @@ export default function Footer() {
   return (
     <footer id="contact" className="portfolio-footer" ref={footerRef}>
       <PrintMarks edge="foot" />
+      <div className="halftone-clip"><Halftone className="halftone-footer" edge="bottom" reach={620} aspect={0.6} gamma={1.4} drift={18} stiffness={28} damping={8.4} spin={-0.8} travelStiffness={4.2} travelDamping={2.9} /></div>
       <span className="hatch-texture" aria-hidden="true"><span className="hatch-clear" ref={clearRef}><span className="hatch-blob" /></span></span>
       <div className="page-width">
         <div className="contact-editorial">

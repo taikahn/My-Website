@@ -52,7 +52,15 @@
 .halftone-practice { height: 520px; color: var(--practice-text); opacity: .22; animation-duration: 27s; }
 /* Story pages keep their main column narrow, so the field hangs from a full-width backdrop behind it */
 .sheet-backdrop { position: relative; z-index: -1; height: 0; overflow-x: clip; }
-.halftone-story { z-index: auto; height: 560px; }
+.sheet-backdrop > .halftone, .halftone-clip > .halftone { z-index: auto; }
+.halftone-story { height: 560px; }
+/* Quieter fields further down the page, alternating corners, so there is something to find in each stretch */
+.halftone-section { height: 500px; opacity: calc(var(--halftone-strength) * .62); }
+.halftone-section.is-warm { color: var(--halftone-warm); opacity: calc(var(--halftone-warm-strength) * .7); }
+/* The footer can't clip its own overflow (its shadow and the foot marks hang outside it), so the field gets its own window */
+.portfolio-footer { isolation: isolate; }
+.halftone-clip { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.halftone-footer { height: 460px; opacity: calc(var(--halftone-strength) * .62); }
 
 /* Marks live in the margins: the head band hangs under the header, the foot band stands on the footer */
 .print-band { position: relative; z-index: 1; height: 0; color: var(--mark); pointer-events: none; }

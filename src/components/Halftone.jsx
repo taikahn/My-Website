@@ -37,6 +37,7 @@ export default function Halftone({
     let ratio = 1;
     let frame = 0;
     let previous = 0;
+    let visible = true;
     // 0 is the left corner, 1 the right.
     const side = { p: start, v: 0, target: start };
     // x, y, scale, rotation (deg), blur (px)
@@ -154,10 +155,11 @@ export default function Halftone({
       canvas.style.rotate = `${rotation.toFixed(3)}deg`;
       canvas.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
 
-      if (moving) frame = requestAnimationFrame(step);
+      if (moving && visible) frame = requestAnimationFrame(step);
       else previous = 0;
     };
-    const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
+    // Fields that are scrolled out of view sit still; they catch up when they come back.
+    const wake = () => { if (!frame && visible) frame = requestAnimationFrame(step); };
 
     const move = (event) => {
       if (event.pointerType === 'touch') return;
@@ -181,6 +183,11 @@ export default function Halftone({
 
     const sizes = new ResizeObserver(resize);
     sizes.observe(canvas);
+    const sight = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && interactive) wake();
+    }, { rootMargin: '120px' });
+    sight.observe(canvas);
     // The ink comes from the theme, so a theme change means a fresh pull.
     const themes = new MutationObserver(draw);
     themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -193,6 +200,7 @@ export default function Halftone({
     }
     return () => {
       sizes.disconnect();
+      sight.disconnect();
       themes.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', move);
